@@ -110,6 +110,8 @@ const PAGE_INFORMATION = {
   };
 
   const AUTH_TOKEN_KEY_ = 'jipInternalSessionToken';
+  const INTERNAL_APP_ROOT_PATH_ = '/jipworkspace/';
+  const INTERNAL_APP_DASHBOARD_PATH_ = '/jipworkspace/dashboard/';
   const internalAuthState_ = {
     token: '',
     user: null,
@@ -275,7 +277,25 @@ const PAGE_INFORMATION = {
     return window.JIP_API.call(functionName, argumentsList, '', timeoutMs);
   }
 
+  function replaceInternalAppUrl_(authenticated) {
+    const targetPath = authenticated
+      ? INTERNAL_APP_DASHBOARD_PATH_
+      : INTERNAL_APP_ROOT_PATH_;
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+    if (currentUrl === targetPath) return;
+    try {
+      window.history.replaceState(
+        {jipView: authenticated ? 'dashboard' : 'login'},
+        '',
+        targetPath
+      );
+    } catch (error) {
+      console.log('Browser URL update skipped:', error);
+    }
+  }
+
   function showInternalLogin_(message) {
+    replaceInternalAppUrl_(false);
     document.getElementById('loginScreen')?.classList.remove('hidden');
     document.getElementById('internalAppShell')?.classList.add('hidden');
     const errorElement = document.getElementById('loginErrorMessage');
@@ -289,6 +309,7 @@ const PAGE_INFORMATION = {
   }
 
   function showAuthenticatedApp_() {
+    replaceInternalAppUrl_(true);
     const user = internalAuthState_.user || {};
     document.getElementById('loginScreen')?.classList.add('hidden');
     document.getElementById('internalAppShell')?.classList.remove('hidden');
