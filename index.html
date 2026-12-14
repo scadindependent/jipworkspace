@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="https://journal.scadindependent.org/public/site/images/tabrani/jip-official-logo.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo-frame">
+        <img
+          src="https://journal.scadindependent.org/public/site/images/tabrani/jip-official-logo.png"
+          alt="Logo Jurnal Ilmiah Peuradeun"
+          class="login-logo-image">
+      </div>
+
+      <h1 id="loginJournalName">Jurnal Ilmiah Peuradeun</h1>
+      <h2>Editorial Management System</h2>
+      <p class="login-byline">by <span id="loginPublisherName">SCAD Independent</span></p>
+
+      <form id="internalLoginForm" class="login-form">
+        <label for="loginIdentifier">Username atau Email</label>
+        <input
+          type="text"
+          id="loginIdentifier"
+          autocomplete="username"
+          placeholder="Masukkan username atau email"
+          required>
+
+        <label for="loginPassword">Password</label>
+        <div class="password-field-wrap">
+          <input
+            type="password"
+            id="loginPassword"
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            required>
+          <button
+            type="button"
+            class="password-toggle-button"
+            onclick="toggleLoginPassword_()">
+            Tampilkan
+          </button>
+        </div>
+
+        <p id="loginErrorMessage" class="login-error hidden"></p>
+
+        <button type="submit" id="loginButton" class="login-submit-button">
+          Login
+        </button>
+
+        <p class="developer-credit login-developer-credit">
+          This application is developed by Tabrani ZA
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="internalAppShell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo-frame">
+          <img
+            src="https://journal.scadindependent.org/public/site/images/tabrani/jip-official-logo.png"
+            alt="Logo Jurnal Ilmiah Peuradeun"
+            class="brand-logo-image">
+        </div>
+        <div>
+          <div class="brand-title" id="sidebarJournalName">Jurnal Ilmiah Peuradeun</div>
+          <div class="brand-subtitle">Editorial Workspace</div>
+        </div>
+      </div>
+
+      <nav class="navigation">
+        <button class="nav-item active"
+                data-page="dashboard"
+                onclick="showPage('dashboard', this)">
+          Dashboard
+        </button>
+
+        <button class="nav-item"
+                data-page="article-intake"
+                onclick="showPage('article-intake', this)">
+          Artikel Masuk
+        </button>
+
+        <button class="nav-item"
+                data-page="editor-process"
+                onclick="showPage('editor-process', this)">
+          Editor Process
+        </button>
+
+        <button class="nav-item"
+                data-page="article-accepted"
+                onclick="showPage('article-accepted', this)">
+          Article Accepted
+        </button>
+
+        <button
+          type="button"
+          class="nav-item"
+          data-finance-management-access="true"
+          data-page="finance-management"
+          onclick="showPage('finance-management', this)">
+          <span>Finance Management</span>
+          <span class="access-lock-icon" aria-hidden="true">🔒</span>
+        </button>
+
+        <button class="nav-item"
+                data-page="edition-mapping"
+                onclick="showPage('edition-mapping', this)">
+          Edition Plan Mapping
+        </button>
+
+        <button class="nav-item"
+                data-page="published-articles"
+                onclick="showPage('published-articles', this)">
+          Artikel Sudah Publish
+        </button>
+
+        <button class="nav-item"
+                data-page="workload"
+                onclick="showPage('workload', this)">
+          Rekap Pekerjaan
+        </button>
+
+        <button class="nav-item"
+                data-page="article-search"
+                onclick="showPage('article-search', this)">
+          Pencarian Artikel
+        </button>
+
+        <button class="nav-item"
+                data-page="reviewer-editor-master"
+                onclick="showPage('reviewer-editor-master', this)">
+          Reviewer dan Editor Master
+        </button>
+
+        <button class="nav-item"
+                data-page="reports"
+                onclick="showPage('reports', this)">
+          Laporan
+        </button>
+
+        <button class="nav-item"
+                data-page="settings"
+                onclick="showPage('settings', this)">
+          Pengaturan
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebarPublisherName">SCAD Independent</div>
+        <small>Advancing Knowledge, Empowering Humanity</small>
+        <small class="developer-credit sidebar-developer-credit">
+          This application is developed by Tabrani ZA
+        </small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-button" onclick="toggleSidebar()">☰</button>
+
+          <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSubtitle">Ringkasan pengelolaan artikel JIP</p>
+          </div>
+        </div>
+
+        <div class="global-search">
+          <input
+            type="search"
+            id="globalSearchInput"
+            placeholder="Cari Article ID, judul, atau penulis">
+
+          <button onclick="runGlobalSearch()">Cari</button>
+        </div>
+
+        <div class="current-user-box">
+          <div>
+            <strong id="currentUserName">-</strong>
+            <small id="currentUserRole">-</small>
+          </div>
+          <button type="button" class="logout-button" onclick="logoutInternalApp_()">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loader"></div>
+        <p>Memproses data...</p>
+      </div>
+
+      <section id="page-dashboard" class="page active">
+        <div class="welcome-card">
+          <div>
+            <span class="eyebrow">Editorial Management System</span>
+            <h2>Jurnal Ilmiah Peuradeun Editorial Workspace</h2>
+            <p>
+              Kelola artikel, proses editorial, publikasi, keuangan, dan honorarium
+              melalui satu ruang kerja terintegrasi.
+            </p>
+          </div>
+
+          <button class="primary-button"
+                  onclick="showPageByName('article-intake')">
+            Tambah Artikel
+          </button>
+        </div>
+
+<div class="stats-grid">
+  <article class="stat-card">
+    <span>Total Artikel</span>
+    <strong id="statTotal">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Submission Status</span>
+    <strong id="statSubmission">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>In Review</span>
+    <strong id="statReview">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Request Revision</span>
+    <strong id="statRequestRevision">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Accepted</span>
+    <strong id="statAccepted">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>In Press</span>
+    <strong id="statInPress">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Publish</span>
+    <strong id="statPublished">0</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Cancelled/Withdrawn/Decline</span>
+    <strong id="statClosed">0</strong>
+  </article>
+</div>
+
+        <div class="content-card edition-capacity-card">
+          <div class="card-heading">
+            <div>
+              <h3>Edition Capacity</h3>
+              <p>Kapasitas maksimal setiap edisi mengikuti Pengaturan Sistem.</p>
+            </div>
+          </div>
+
+          <div id="editionCapacity">
+            <p class="empty-state">
+              Data kapasitas edisi akan ditampilkan setelah aplikasi terhubung.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-article-intake" class="page">
+        <div id="articleIntakeContent"></div>
+      </section>
+
+      <section id="page-editor-process" class="page">
+        <div id="editorProcessContent"></div>
+      </section>
+
+      <section id="page-article-accepted" class="page">
+        <div id="articleAcceptedContent"></div>
+      </section>
+
+      <section id="page-finance-management" class="page">
+        <div class="finance-tabs" role="tablist" aria-label="Finance Management">
+          <button type="button" class="finance-tab-button active"
+                  data-finance-tab="invoice"
+                  onclick="switchFinanceManagementTab_('invoice', this)">
+            Invoice Management
+          </button>
+          <button type="button" class="finance-tab-button"
+                  data-finance-tab="payment"
+                  onclick="switchFinanceManagementTab_('payment', this)">
+            Payment Verification
+          </button>
+          <button type="button" class="finance-tab-button"
+                  data-finance-tab="archive"
+                  onclick="switchFinanceManagementTab_('archive', this)">
+            Invoice &amp; Payment Archive
+          </button>
+          <button type="button" class="finance-tab-button"
+                  data-finance-tab="financial-report"
+                  onclick="switchFinanceManagementTab_('financial-report', this)">
+            Laporan Keuangan
+          </button>
+          <button type="button" class="finance-tab-button"
+                  data-finance-tab="honorarium"
+                  onclick="switchFinanceManagementTab_('honorarium', this)">
+            Honorarium
+          </button>
+          <button type="button" class="finance-tab-button"
+                  data-finance-tab="general-payment"
+                  onclick="switchFinanceManagementTab_('general-payment', this)">
+            Pembayaran Umum
+          </button>
+        </div>
+
+        <div id="financeInvoicePanel" class="finance-tab-panel active">
+          <div id="invoiceManagementContent"></div>
+        </div>
+
+        <div id="financePaymentPanel" class="finance-tab-panel">
+          <div id="paymentVerificationContent"></div>
+        </div>
+
+        <div id="financeArchivePanel" class="finance-tab-panel">
+          <div id="financeArchiveContent"></div>
+        </div>
+
+        <div id="financeReportPanel" class="finance-tab-panel">
+          <div id="financeFinancialReportControls"></div>
+          <div id="financeFinancialReportContent"></div>
+        </div>
+
+        <div id="financeHonorariumPanel" class="finance-tab-panel">
+          <div id="financeHonorariumContent"></div>
+        </div>
+
+        <div id="financeGeneralPaymentPanel" class="finance-tab-panel">
+          <div id="financeGeneralPaymentContent"></div>
+        </div>
+      </section>
+
+      <section id="page-edition-mapping" class="page">
+        <div id="editionMappingContent"></div>
+      </section>
+
+      <section id="page-published-articles" class="page">
+        <div id="publishedArticlesContent"></div>
+      </section>
+
+      <section id="page-workload" class="page">
+        <div id="workloadContent"></div>
+      </section>
+
+      <section id="page-article-search" class="page">
+        <div id="articleSearchContent"></div>
+      </section>
+
+      <section id="page-reviewer-editor-master" class="page">
+        <div id="reviewerEditorMasterContent"></div>
+      </section>
+
+      <section id="page-reports" class="page">
+        <div id="reportsContent"></div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div id="settingsContent"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="config.js"></script>
+  <script src="github.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
